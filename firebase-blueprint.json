@@ -1,0 +1,101 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with role-based access control.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique user ID from Firebase Auth." },
+        "email": { "type": "string", "format": "email", "description": "User's email address." },
+        "displayName": { "type": "string", "description": "User's display name." },
+        "role": { "type": "string", "enum": ["admin", "staff", "client"], "description": "User's role in the system." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the user was created." }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "File": {
+      "title": "File",
+      "description": "Metadata for an uploaded file.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique file ID." },
+        "name": { "type": "string", "description": "Original filename." },
+        "type": { "type": "string", "description": "MIME type of the file." },
+        "size": { "type": "number", "description": "File size in bytes." },
+        "uploaderUid": { "type": "string", "description": "UID of the user who uploaded the file." },
+        "folderId": { "type": "string", "description": "ID of the folder containing this file (null for root)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the file was uploaded." },
+        "access": {
+          "type": "object",
+          "properties": {
+            "roles": { "type": "array", "items": { "type": "string" }, "description": "Roles allowed to access this file." },
+            "uids": { "type": "array", "items": { "type": "string" }, "description": "Specific users allowed to access this file." }
+          }
+        },
+        "url": { "type": "string", "description": "URL to access the file (simulated or actual)." },
+        "isPublic": { "type": "boolean", "description": "Whether the file is publicly accessible." },
+        "tags": { "type": "array", "items": { "type": "string" }, "description": "Custom tags for filtering." }
+      },
+      "required": ["id", "name", "uploaderUid", "createdAt"]
+    },
+    "Folder": {
+      "title": "Folder",
+      "description": "A container for files and other folders.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique folder ID." },
+        "name": { "type": "string", "description": "Folder name." },
+        "parentId": { "type": "string", "description": "ID of the parent folder (null for root)." },
+        "ownerUid": { "type": "string", "description": "UID of the folder owner." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the folder was created." },
+        "access": {
+          "type": "object",
+          "properties": {
+            "roles": { "type": "array", "items": { "type": "string" } },
+            "uids": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "isPublic": { "type": "boolean", "description": "Whether the folder is publicly accessible." },
+        "tags": { "type": "array", "items": { "type": "string" }, "description": "Custom tags for filtering." }
+      },
+      "required": ["id", "name", "ownerUid", "createdAt", "access"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Record of a system action.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique log ID." },
+        "action": { "type": "string", "description": "Description of the action (e.g., 'UPLOAD_FILE')." },
+        "userId": { "type": "string", "description": "UID of the user who performed the action." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "When the action occurred." },
+        "details": { "type": "object", "description": "Additional context for the action." }
+      },
+      "required": ["id", "action", "userId", "timestamp"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A task linked to a specific file.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique task ID." },
+        "fileId": { "type": "string", "description": "ID of the file this task is linked to." },
+        "title": { "type": "string", "description": "Task title." },
+        "description": { "type": "string", "description": "Task description." },
+        "status": { "type": "string", "enum": ["pending", "completed"], "description": "Current status of the task." },
+        "assignedToUid": { "type": "string", "description": "UID of the user assigned to this task." },
+        "createdByUid": { "type": "string", "description": "UID of the user who created the task." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the task was created." },
+        "dueDate": { "type": "string", "format": "date-time", "description": "Optional due date for the task." }
+      },
+      "required": ["id", "fileId", "title", "status", "assignedToUid", "createdByUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": "User", "description": "User profiles." },
+    "/files/{fileId}": { "schema": "File", "description": "File metadata." },
+    "/folders/{folderId}": { "schema": "Folder", "description": "Folder structure." },
+    "/audit_logs/{logId}": { "schema": "AuditLog", "description": "System audit logs." },
+    "/tasks/{taskId}": { "schema": "Task", "description": "Tasks linked to files." }
+  }
+}

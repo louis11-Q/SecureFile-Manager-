@@ -1,0 +1,5 @@
+{
+  "name": "SecureFile Manager",
+  "description": "A robust file management system with role-based access control, file organization, and audit trails.",
+  "requestFramePermissions": []
+}
